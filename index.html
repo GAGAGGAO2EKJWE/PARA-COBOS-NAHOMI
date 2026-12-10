@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para: Cobos Nahomi</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts estilo cómic amigable con fallbacks seguros -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --paper-bg: #FDF8EE;
+            --ink-black: #1E1E24;
+            --snoopy-red: #E63946;
+            --woodstock-yellow: #FFD166;
+            --sky-blue: #A8DADC;
+            --soft-cream: #FFFDF7;
+        }
+
+        body {
+            background-color: var(--paper-bg);
+            background-image: radial-gradient(#d8ceb8 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+            color: var(--ink-black);
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-comic {
+            font-family: 'Patrick Hand', 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+        }
+
+        /* Estilo viñeta de tira cómica */
+        .comic-box {
+            border: 3px solid var(--ink-black);
+            box-shadow: 5px 5px 0px var(--ink-black);
+            border-radius: 18px;
+        }
+
+        .comic-btn {
+            border: 3px solid var(--ink-black);
+            box-shadow: 4px 4px 0px var(--ink-black);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+        }
+
+        .comic-btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px var(--ink-black);
+        }
+
+        /* Animación suave de la argolla del hilo */
+        @keyframes ringSwing {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .animate-ring {
+            transform-origin: top center;
+            animation: ringSwing 2.2s ease-in-out infinite;
+        }
+
+        /* Despliegue suave de la lona desde arriba */
+        .banner-wrapper {
+            max-height: 0;
+            opacity: 0;
+            transform: translateY(-30px) scaleY(0.85);
+            transform-origin: top center;
+            transition: max-height 0.85s cubic-bezier(0.34, 1.35, 0.64, 1),
+                        opacity 0.5s ease,
+                        transform 0.8s cubic-bezier(0.34, 1.4, 0.64, 1);
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .banner-wrapper.revealed {
+            max-height: 540px;
+            opacity: 1;
+            transform: translateY(0) scaleY(1);
+            pointer-events: auto;
+            overflow: visible;
+        }
+
+        /* Animaciones de Snoopy y Woodstock */
+        #snoopy-body-group {
+            transform-origin: 145px 195px;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .state-idle #snoopy-body-group {
+            animation: gentleBreathe 2.8s ease-in-out infinite;
+        }
+
+        @keyframes gentleBreathe {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-2.5px) rotate(0.5deg); }
+        }
+
+        .state-pulling #snoopy-body-group {
+            transform: rotate(-16deg) translate(-12px, 6px);
+        }
+
+        .state-pulling #pull-lines {
+            opacity: 1;
+            animation: popShake 0.22s ease-in-out infinite;
+        }
+
+        .state-pulling #woodstock-group {
+            animation: woodstockExcited 0.22s ease-in-out infinite alternate;
+        }
+
+        @keyframes popShake {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-2px, -2px); }
+        }
+
+        @keyframes woodstockExcited {
+            0% { transform: translate(212px, 168px) rotate(-6deg); }
+            100% { transform: translate(212px, 156px) rotate(8deg); }
+        }
+
+        .state-dancing #snoopy-body-group {
+            animation: happyDance 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+        }
+
+        .state-dancing #woodstock-group {
+            animation: woodstockDance 0.38s ease-in-out infinite alternate;
+        }
+
+        .state-dancing #happy-sparkles {
+            opacity: 1;
+        }
+
+        @keyframes happyDance {
+            0% { transform: translateY(0px) rotate(-6deg); }
+            50% { transform: translateY(-14px) rotate(0deg); }
+            100% { transform: translateY(-4px) rotate(8deg); }
+        }
+
+        @keyframes woodstockDance {
+            0% { transform: translate(212px, 168px) rotate(-10deg); }
+            100% { transform: translate(212px, 152px) rotate(12deg); }
+        }
+
+        @keyframes floatSpark {
+            0% { transform: translateY(6px) scale(0.8); opacity: 0; }
+            35% { opacity: 1; }
+            100% { transform: translateY(-18px) scale(1.1); opacity: 0; }
+        }
+
+        .spark-1 { animation: floatSpark 1.5s ease-out infinite; }
+        .spark-2 { animation: floatSpark 1.5s ease-out 0.45s infinite; }
+        .spark-3 { animation: floatSpark 1.5s ease-out 0.9s infinite; }
+
+        /* Globo de diálogo limpio */
+        .speech-bubble {
+            position: relative;
+            background: #FFFFFF;
+            border: 3px solid var(--ink-black);
+            border-radius: 16px;
+            box-shadow: 4px 4px 0px var(--ink-black);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -13px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 13px 10px 0;
+            border-style: solid;
+            border-color: var(--ink-black) transparent transparent transparent;
+        }
+
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 7px 0;
+            border-style: solid;
+            border-color: #FFFFFF transparent transparent transparent;
+            z-index: 1;
+        }
+
+        /* Botón "No" escapista */
+        #btn-no {
+            transition: left 0.22s cubic-bezier(0.34, 1.35, 0.64, 1),
+                        top 0.22s cubic-bezier(0.34, 1.35, 0.64, 1),
+                        transform 0.18s ease;
+        }
+
+        /* Opciones de ritmo */
+        .pace-chip {
+            border: 2.5px solid var(--ink-black);
+            box-shadow: 3px 3px 0px var(--ink-black);
+            transition: background-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .pace-chip.selected {
+            background-color: var(--woodstock-yellow);
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px var(--ink-black);
+        }
+
+        /* Canvas de confeti: siempre pointer-events: none para nunca bloquear clics */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between py-4 px-4 sm:py-6 relative">
+
+    <!-- Música de fondo (se reproduce al presionar "¡Sí, vamos!" si existe cancion.mp3) -->
+    <audio id="bgMusic" src="cancion.mp3" loop preload="auto"></audio>
+
+    <!-- Canvas de confeti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Botón discreto de silencio/sonido arriba a la derecha (SVG limpio, sin emojis) -->
+    <button
+        id="btn-mute"
+        type="button"
+        aria-label="Activar o silenciar sonido"
+        title="Sonido activado"
+        class="fixed top-4 right-4 z-40 w-11 h-11 rounded-full bg-[#FFFDF7] comic-btn flex items-center justify-center cursor-pointer"
+    >
+        <svg id="icon-sound-on" class="w-5 h-5 text-[#1E1E24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" class="w-5 h-5 text-[#E63946] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+    </button>
+
+    <!-- Encabezado limpio (sin emojis) -->
+    <header class="w-full max-w-md flex justify-center z-20 mb-2 pr-10 sm:pr-0">
+        <div class="inline-flex items-center bg-[#FFFDF7] px-5 py-2 comic-box">
+            <span class="font-comic text-xl sm:text-2xl tracking-wide font-bold text-[#1E1E24]">
+                Para: <span class="text-[#E63946]">Cobos Nahomi</span>
+            </span>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="w-full max-w-md flex-1 flex flex-col items-center justify-center relative z-10 my-auto">
+
+        <!-- ZONA 1: LONA DESPLEGABLE (Oculta al inicio con pointer-events: none) -->
+        <div id="banner-container" class="banner-wrapper w-full mb-3">
+            <div class="flex justify-between px-10 -mb-1">
+                <div class="w-1 h-6 bg-[#1E1E24] rounded-full"></div>
+                <div class="w-1 h-6 bg-[#1E1E24] rounded-full"></div>
+            </div>
+
+            <div class="relative bg-[#FFFDF7] comic-box p-5 sm:p-6 text-center overflow-hidden">
+                <!-- Banderines decorativos -->
+                <div class="absolute top-0 left-0 right-0 pointer-events-none">
+                    <svg class="w-full h-5" viewBox="0 0 300 20" preserveAspectRatio="none">
+                        <polygon points="6,0 36,0 21,18" fill="#E63946" stroke="#1E1E24" stroke-width="2"/>
+                        <polygon points="46,0 76,0 61,18" fill="#FFD166" stroke="#1E1E24" stroke-width="2"/>
+                        <polygon points="86,0 116,0 101,18" fill="#A8DADC" stroke="#1E1E24" stroke-width="2"/>
+                        <polygon points="126,0 156,0 141,18" fill="#E63946" stroke="#1E1E24" stroke-width="2"/>
+                        <polygon points="166,0 196,0 181,18" fill="#FFD166" stroke="#1E1E24" stroke-width="2"/>
+                        <polygon points="206,0 236,0 221,18" fill="#A8DADC" stroke="#1E1E24" stroke-width="2"/>
+                        <polygon points="246,0 276,0 261,18" fill="#E63946" stroke="#1E1E24" stroke-width="2"/>
+                    </svg>
+                </div>
+
+                <!-- Pregunta principal -->
+                <div id="banner-question" class="mt-3">
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#1E1E24] leading-tight">
+                        ¿Quieres ir a correr conmigo?
+                    </h1>
+                </div>
+
+                <!-- Celebración y selector de ritmo -->
+                <div id="banner-celebration" class="hidden mt-3">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#E63946] leading-tight">
+                        ¡Trato hecho, Cobos Nahomi!
+                    </h2>
+                    <p class="font-comic text-lg text-stone-600 mt-1 mb-4">
+                        Elige el ritmo que prefieras:
+                    </p>
+
+                    <div id="pace-options" class="flex flex-col gap-2.5 mb-5 text-left">
+                        <button type="button" data-pace="Trote tranqui para platicar" class="pace-chip selected bg-[#FFFDF7] w-full px-4 py-3 rounded-xl font-bold text-sm sm:text-base flex items-center justify-between cursor-pointer">
+                            <span>Trote tranqui para platicar</span>
+                            <span class="pace-dot w-4 h-4 rounded-full border-2 border-[#1E1E24] bg-[#E63946]"></span>
+                        </button>
+                        <button type="button" data-pace="Te dejare plantado de nuevo :v" class="pace-chip bg-[#FFFDF7] w-full px-4 py-3 rounded-xl font-bold text-sm sm:text-base flex items-center justify-between cursor-pointer">
+                            <span>Te dejare plantado de nuevo :v</span>
+                            <span class="pace-dot w-4 h-4 rounded-full border-2 border-[#1E1E24] bg-white"></span>
+                        </button>
+                        <button type="button" data-pace="Modo atleta, sin piedad" class="pace-chip bg-[#FFFDF7] w-full px-4 py-3 rounded-xl font-bold text-sm sm:text-base flex items-center justify-between cursor-pointer">
+                            <span>Modo atleta, sin piedad</span>
+                            <span class="pace-dot w-4 h-4 rounded-full border-2 border-[#1E1E24] bg-white"></span>
+                        </button>
+                    </div>
+
+                    <a
+                        id="whatsapp-btn"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-display font-bold text-lg px-6 py-3.5 rounded-2xl comic-btn"
+                    >
+                        <span>Confirmar por WhatsApp</span>
+                    </a>
+
+                    <button id="btn-replay" type="button" class="mt-4 text-sm font-bold text-stone-500 hover:text-[#1E1E24] underline underline-offset-4 cursor-pointer">
+                        Volver a ver la animación
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ZONA 2: GLOBO DE DIÁLOGO INICIAL ("jala el hilo" sin emojis) -->
+        <div id="speech-container" class="h-12 flex items-end justify-center mb-1 w-full px-4">
+            <div id="speech-bubble" class="speech-bubble px-5 py-1.5 opacity-100 scale-100">
+                <p id="speech-text" class="font-comic text-xl font-bold text-[#1E1E24] text-center leading-tight">
+                    jala el hilo
+                </p>
+            </div>
+        </div>
+
+        <!-- ZONA 3: ESCENA DE SNOOPY, WOODSTOCK Y EL HILO CON ARGOLLA -->
+        <div id="scene-container" class="relative w-full max-w-[320px] flex flex-col items-center select-none state-idle">
+            
+            <!-- Hilo limpio con argolla roja/negra (SIN cuadro amarillo) -->
+            <button
+                id="rope-trigger"
+                type="button"
+                aria-label="Jalar el hilo"
+                class="relative flex flex-col items-center cursor-pointer z-20 -mb-12 px-6 pt-1 pb-2 focus:outline-none group"
+            >
+                <div class="w-1 h-14 sm:h-16 bg-[#1E1E24] rounded-full group-hover:bg-[#E63946] transition-colors"></div>
+                <div class="animate-ring -mt-1 flex items-center justify-center">
+                    <span class="w-7 h-7 rounded-full border-[4px] border-[#1E1E24] bg-[#E63946] shadow-[2px_2px_0px_#1E1E24] flex items-center justify-center">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#FDF8EE] border border-[#1E1E24]"></span>
+                    </span>
+                </div>
+            </button>
+
+            <!-- Ilustración SVG de Snoopy + Woodstock -->
+            <div id="snoopy-clickable" class="w-full cursor-pointer" role="button" tabindex="0" aria-label="Tocar a Snoopy para jalar el hilo">
+                <svg viewBox="0 0 300 230" class="w-full h-auto drop-shadow-sm overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="145" cy="212" rx="76" ry="10" fill="#E8DFCA"/>
+
+                    <!-- Líneas de esfuerzo tipo cómic al jalar -->
+                    <g id="pull-lines" opacity="0" stroke="#E63946" stroke-width="3" stroke-linecap="round">
+                        <line x1="55" y1="85" x2="35" y2="75"/>
+                        <line x1="50" y1="105" x2="28" y2="105"/>
+                        <line x1="58" y1="125" x2="40" y2="135"/>
+                    </g>
+
+                    <!-- Destellos vectoriales al bailar -->
+                    <g id="happy-sparkles" opacity="0">
+                        <path class="spark-1" d="M 58 62 L 62 52 L 66 62 L 76 66 L 66 70 L 62 80 L 58 70 L 48 66 Z" fill="#FFD166" stroke="#1E1E24" stroke-width="1.8"/>
+                        <path class="spark-2" d="M 222 58 L 225 50 L 228 58 L 236 61 L 228 64 L 225 72 L 222 64 L 214 61 Z" fill="#E63946" stroke="#1E1E24" stroke-width="1.8"/>
+                        <circle class="spark-3" cx="145" cy="36" r="5" fill="#A8DADC" stroke="#1E1E24" stroke-width="2"/>
+                    </g>
+
+                    <!-- Hilo que conecta la argolla con la patita de Snoopy -->
+                    <path id="hand-rope" d="M 150 6 Q 168 62 178 118" fill="none" stroke="#1E1E24" stroke-width="3" stroke-linecap="round"/>
+
+                    <!-- SNOOPY -->
+                    <g id="snoopy-body-group">
+                        <path d="M 96 168 Q 78 162 84 148" fill="none" stroke="#1E1E24" stroke-width="4" stroke-linecap="round"/>
+
+                        <!-- Pierna trasera y teni -->
+                        <path d="M 118 175 L 112 198" stroke="#1E1E24" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M 118 175 L 112 198" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M 100 198 Q 100 190 116 192 L 128 196 Q 132 204 122 206 L 104 206 Q 98 205 100 198 Z" fill="#E63946" stroke="#1E1E24" stroke-width="3"/>
+                        <path d="M 102 204 L 126 204" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+
+                        <!-- Cuerpo blanco y mancha -->
+                        <path d="M 105 128 C 92 145, 96 182, 125 184 C 152 186, 162 162, 152 128 Z" fill="#FFFFFF" stroke="#1E1E24" stroke-width="3.5"/>
+                        <path d="M 100 144 C 108 144, 112 154, 102 160 C 97 156, 97 148, 100 144 Z" fill="#1E1E24"/>
+
+                        <!-- Pierna delantera y teni -->
+                        <path d="M 142 178 L 146 200" stroke="#1E1E24" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M 142 178 L 146 200" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M 136 200 Q 138 192 154 194 L 168 198 Q 172 206 162 208 L 142 208 Q 135 207 136 200 Z" fill="#E63946" stroke="#1E1E24" stroke-width="3"/>
+                        <path d="M 139 206 L 165 206" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+
+                        <!-- Collar rojo -->
+                        <path d="M 108 126 Q 130 135 152 126" fill="none" stroke="#E63946" stroke-width="8" stroke-linecap="round"/>
+                        <path d="M 108 126 Q 130 135 152 126" fill="none" stroke="#1E1E24" stroke-width="2.5" stroke-linecap="round"/>
+
+                        <!-- Brazo extendido -->
+                        <path d="M 142 138 Q 165 135 178 118" fill="none" stroke="#1E1E24" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M 142 138 Q 165 135 178 118" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="178" cy="118" r="6" fill="#FFFFFF" stroke="#1E1E24" stroke-width="3"/>
+
+                        <!-- Cabeza -->
+                        <path d="M 110 122 C 98 110, 98 78, 122 72 C 142 68, 152 78, 160 86 C 175 86, 194 90, 194 103 C 194 116, 174 124, 148 124 C 132 124, 118 126, 110 122 Z" fill="#FFFFFF" stroke="#1E1E24" stroke-width="3.5" stroke-linejoin="round"/>
+
+                        <!-- Bandita deportiva roja -->
+                        <path d="M 104 88 Q 128 76 154 83" fill="none" stroke="#E63946" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M 104 88 Q 128 76 154 83" fill="none" stroke="#1E1E24" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M 102 88 L 90 83 M 102 90 L 88 94" stroke="#E63946" stroke-width="4" stroke-linecap="round"/>
+
+                        <!-- Nariz, ojo, sonrisa y oreja -->
+                        <ellipse cx="192" cy="98" rx="7.5" ry="6" fill="#1E1E24"/>
+                        <ellipse cx="194" cy="96" rx="2" ry="1.3" fill="#FFFFFF" opacity="0.7"/>
+                        <ellipse cx="152" cy="95" rx="3.2" ry="4.8" fill="#1E1E24"/>
+                        <path d="M 162 114 Q 172 118 180 112" fill="none" stroke="#1E1E24" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M 116 95 C 102 100, 96 124, 108 134 C 118 140, 128 126, 124 105 C 123 99, 120 94, 116 95 Z" fill="#1E1E24"/>
+                    </g>
+
+                    <!-- WOODSTOCK -->
+                    <g id="woodstock-group" transform="translate(212, 168)">
+                        <path d="M 14 34 L 12 42 M 12 42 L 8 42 M 12 42 L 16 42" stroke="#1E1E24" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M 22 34 L 22 42 M 22 42 L 18 42 M 22 42 L 26 42" stroke="#1E1E24" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M 10 24 C 6 12, 14 4, 24 8 C 32 10, 38 14, 34 20 C 30 24, 28 32, 18 34 C 12 35, 10 30, 10 24 Z" fill="#FFD166" stroke="#1E1E24" stroke-width="2.8"/>
+                        <path d="M 14 7 L 10 0 M 18 6 L 17 -2 M 22 7 L 24 0" stroke="#1E1E24" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M 14 20 Q 8 24 15 28" fill="#FFD166" stroke="#1E1E24" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="24" cy="13" r="1.8" fill="#1E1E24"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <!-- ZONA 4: BOTONES DE DECISIÓN -->
+        <div id="decision-area" class="hidden w-full flex flex-col items-center mt-2 px-2">
+            <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button
+                    id="btn-yes"
+                    type="button"
+                    class="w-full sm:w-auto bg-[#E63946] hover:bg-[#d62839] text-white font-display font-bold text-xl px-8 py-3.5 rounded-2xl comic-btn cursor-pointer z-20"
+                >
+                    ¡Sí, vamos!
+                </button>
+                <button
+                    id="btn-no"
+                    type="button"
+                    class="w-full sm:w-auto bg-[#F3EFE6] hover:bg-[#e8e1d3] text-[#1E1E24] font-display font-bold text-lg px-8 py-3 rounded-2xl comic-btn cursor-pointer"
+                >
+                    No
+                </button>
+            </div>
+
+            <!-- Frase personalizada cuando "No" se escapa -->
+            <p id="no-feedback" class="min-h-[30px] mt-3 font-comic text-xl font-bold text-[#E63946] text-center transition-opacity duration-200 opacity-0"></p>
+        </div>
+
+    </main>
+
+    <!-- Pie de página exacto sin emojis -->
+    <footer class="w-full text-center mt-4 z-10">
+        <p class="font-comic text-base text-stone-500">Espero te haya gustado</p>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =====================================================
+            // 1. MOTOR DE SONIDO (WEB AUDIO API - 100% SEGURO)
+            // =====================================================
+            let audioCtx = null;
+            let isMuted = false;
+
+            function getAudioContext() {
+                if (isMuted) return null;
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return null;
+                    if (!audioCtx) {
+                        audioCtx = new AudioContextClass();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(function () {});
+                    }
+                    return audioCtx;
+                } catch (err) {
+                    return null;
+                }
+            }
+
+            // Efecto 1: Tirón del hilo + pop/fanfarria al bajar la lona
+            function playPullAndBannerSound() {
+                try {
+                    const ctx = getAudioContext();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+
+                    const pullOsc = ctx.createOscillator();
+                    const pullGain = ctx.createGain();
+                    pullOsc.type = 'triangle';
+                    pullOsc.frequency.setValueAtTime(170, now);
+                    pullOsc.frequency.exponentialRampToValueAtTime(340, now + 0.16);
+                    pullGain.gain.setValueAtTime(0.001, now);
+                    pullGain.gain.linearRampToValueAtTime(0.16, now + 0.03);
+                    pullGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    pullOsc.connect(pullGain);
+                    pullGain.connect(ctx.destination);
+                    pullOsc.start(now);
+                    pullOsc.stop(now + 0.2);
+
+                    const notes = [523.25, 659.25, 783.99];
+                    notes.forEach(function (freq, idx) {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        const start = now + 0.36 + idx * 0.09;
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(0.001, start);
+                        gain.gain.linearRampToValueAtTime(0.15, start + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.26);
+                    });
+                } catch (err) {}
+            }
+
+            // Efecto 2: "Boing" divertido al escapar el botón No
+            function playBoingSound() {
+                try {
+                    const ctx = getAudioContext();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.exponentialRampToValueAtTime(520, now + 0.12);
+                    osc.frequency.exponentialRampToValueAtTime(310, now + 0.26);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.16, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } catch (err) {}
+            }
+
+            // Efecto 3: Fanfarria de celebración al presionar "¡Sí, vamos!"
+            function playCelebrationFanfare() {
+                try {
+                    const ctx = getAudioContext();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+
+                    const melody = [
+                        { freq: 523.25, t: 0.00, d: 0.14 },
+                        { freq: 659.25, t: 0.11, d: 0.14 },
+                        { freq: 783.99, t: 0.22, d: 0.16 },
+                        { freq: 1046.50, t: 0.36, d: 0.42 }
+                    ];
+
+                    melody.forEach(function (note) {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        const start = now + note.t;
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(note.freq, start);
+
+                        gain.gain.setValueAtTime(0.001, start);
+                        gain.gain.linearRampToValueAtTime(0.18, start + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + note.d);
+
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + note.d + 0.03);
+                    });
+                } catch (err) {}
+            }
+
+            // =====================================================
+            // 2. REFERENCIAS AL DOM Y ESTADO
+            // =====================================================
+            const btnMute = document.getElementById('btn-mute');
+            const iconSoundOn = document.getElementById('icon-sound-on');
+            const iconSoundOff = document.getElementById('icon-sound-off');
+            const bgMusic = document.getElementById('bgMusic');
+
+            const sceneContainer = document.getElementById('scene-container');
+            const ropeTrigger = document.getElementById('rope-trigger');
+            const snoopyClickable = document.getElementById('snoopy-clickable');
+            const handRope = document.getElementById('hand-rope');
+
+            const speechBubble = document.getElementById('speech-bubble');
+            const bannerContainer = document.getElementById('banner-container');
+            const bannerQuestion = document.getElementById('banner-question');
+            const bannerCelebration = document.getElementById('banner-celebration');
+
+            const decisionArea = document.getElementById('decision-area');
+            const btnYes = document.getElementById('btn-yes');
+            const btnNo = document.getElementById('btn-no');
+            const noFeedback = document.getElementById('no-feedback');
+
+            const paceButtons = document.querySelectorAll('.pace-chip');
+            const whatsappBtn = document.getElementById('whatsapp-btn');
+            const btnReplay = document.getElementById('btn-replay');
+
+            let isPulled = false;
+            let hasAccepted = false;
+            let noEscapeCount = 0;
+            let selectedPace = 'Trote tranqui para platicar';
+
+            // Frases personalizadas exactas cuando el botón "No" se escapa
+            const noPhrases = [
+                'di que si JaibaCo',
+                'Snoopy dice que aceptes',
+                'Me odias wtf',
+                'acepta Cobos Nahomi no muerdo',
+                'Dime que no me dejaras plantado de nuevo'
+            ];
+
+            // Control de silencio/sonido
+            btnMute.addEventListener('click', function () {
+                isMuted = !isMuted;
+                if (isMuted) {
+                    iconSoundOn.classList.add('hidden');
+                    iconSoundOff.classList.remove('hidden');
+                    btnMute.title = 'Sonido silenciado';
+                    if (bgMusic) {
+                        try { bgMusic.pause(); } catch (err) {}
+                    }
+                } else {
+                    iconSoundOn.classList.remove('hidden');
+                    iconSoundOff.classList.add('hidden');
+                    btnMute.title = 'Sonido activado';
+                    getAudioContext();
+                    if (hasAccepted && bgMusic) {
+                        try {
+                            bgMusic.volume = 0.65;
+                            bgMusic.play().catch(function () {});
+                        } catch (err) {}
+                    }
+                }
+            });
+
+            // =====================================================
+            // 3. JALAR EL HILO Y DESPLEGAR LA LONA
+            // =====================================================
+            function triggerPull() {
+                if (isPulled) return;
+                isPulled = true;
+
+                playPullAndBannerSound();
+
+                // Ocultar globo inicial
+                speechBubble.classList.remove('opacity-100', 'scale-100');
+                speechBubble.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+
+                // Animación de Snoopy jalando el hilo
+                sceneContainer.classList.remove('state-idle');
+                sceneContainer.classList.add('state-pulling');
+                ropeTrigger.style.transform = 'translateY(14px)';
+
+                setTimeout(function () {
+                    bannerContainer.classList.add('revealed');
+                    ropeTrigger.style.opacity = '0';
+                    handRope.style.opacity = '0';
+
+                    setTimeout(function () {
+                        ropeTrigger.classList.add('hidden');
+                        sceneContainer.classList.remove('state-pulling');
+                        sceneContainer.classList.add('state-idle');
+                        decisionArea.classList.remove('hidden');
+                    }, 360);
+                }, 380);
+            }
+
+            ropeTrigger.addEventListener('click', triggerPull);
+            snoopyClickable.addEventListener('click', triggerPull);
+            snoopyClickable.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerPull();
+                }
+            });
+
+            // =====================================================
+            // 4. BOTÓN "NO" ESCAPISTA (SIN TAPAR EL BOTÓN "SÍ")
+            // =====================================================
+            function escapeNoButton(e) {
+                if (hasAccepted) return;
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+
+                playBoingSound();
+
+                // Mostrar frase en orden cíclico
+                const phrase = noPhrases[noEscapeCount % noPhrases.length];
+                noEscapeCount++;
+                noFeedback.textContent = phrase;
+                noFeedback.classList.remove('opacity-0');
+                noFeedback.classList.add('opacity-100');
+
+                // Calcular límites seguros dentro de la pantalla
+                const btnRect = btnNo.getBoundingClientRect();
+                const yesRect = btnYes.getBoundingClientRect();
+                const btnWidth = Math.min(btnRect.width || 120, 160);
+                const btnHeight = btnRect.height || 52;
+
+                const margin = 16;
+                const minX = margin;
+                const maxX = Math.max(margin, window.innerWidth - btnWidth - margin);
+                const minY = 76;
+                const maxY = Math.max(minY, window.innerHeight - btnHeight - margin);
+
+                let newX = minX;
+                let newY = minY;
+                let tries = 0;
+
+                // Evitar que se encime con el botón "¡Sí, vamos!"
+                do {
+                    newX = minX + Math.random() * (maxX - minX);
+                    newY = minY + Math.random() * (maxY - minY);
+                    tries++;
+                } while (
+                    tries < 25 &&
+                    newX < yesRect.right + 16 &&
+                    newX + btnWidth > yesRect.left - 16 &&
+                    newY < yesRect.bottom + 16 &&
+                    newY + btnHeight > yesRect.top - 16
+                );
+
+                btnNo.style.position = 'fixed';
+                btnNo.style.width = btnWidth + 'px';
+                btnNo.style.left = Math.round(newX) + 'px';
+                btnNo.style.top = Math.round(newY) + 'px';
+                btnNo.style.zIndex = '35';
+            }
+
+            btnNo.addEventListener('mouseenter', escapeNoButton);
+            btnNo.addEventListener('touchstart', escapeNoButton, { passive: false });
+            btnNo.addEventListener('click', escapeNoButton);
+
+            // =====================================================
+            // 5. SELECTOR DE RITMO Y ENLACE DE WHATSAPP
+            // =====================================================
+            function updateWhatsAppLink() {
+                const message = '¡Sí quiero ir a correr contigo! Elegí el ritmo: ' + selectedPace + '. ¡Nos ponemos de acuerdo!';
+                whatsappBtn.href = 'https://wa.me/?text=' + encodeURIComponent(message);
+            }
+
+            paceButtons.forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    paceButtons.forEach(function (btn) {
+                        btn.classList.remove('selected');
+                        const dot = btn.querySelector('.pace-dot');
+                        if (dot) {
+                            dot.classList.remove('bg-[#E63946]');
+                            dot.classList.add('bg-white');
+                        }
+                    });
+
+                    chip.classList.add('selected');
+                    const activeDot = chip.querySelector('.pace-dot');
+                    if (activeDot) {
+                        activeDot.classList.remove('bg-white');
+                        activeDot.classList.add('bg-[#E63946]');
+                    }
+
+                    selectedPace = chip.getAttribute('data-pace') || 'Trote tranqui para platicar';
+                    updateWhatsAppLink();
+                });
+            });
+
+            updateWhatsAppLink();
+
+            // =====================================================
+            // 6. BOTÓN "¡SÍ, VAMOS!" Y REINICIO
+            // =====================================================
+            btnYes.addEventListener('click', function () {
+                hasAccepted = true;
+                playCelebrationFanfare();
+
+                if (!isMuted && bgMusic) {
+                    try {
+                        bgMusic.volume = 0.65;
+                        bgMusic.currentTime = 0;
+                        bgMusic.play().catch(function () {});
+                    } catch (err) {}
+                }
+
+                decisionArea.classList.add('hidden');
+                btnNo.style.display = 'none';
+
+                bannerQuestion.classList.add('hidden');
+                bannerCelebration.classList.remove('hidden');
+
+                sceneContainer.classList.remove('state-idle', 'state-pulling');
+                sceneContainer.classList.add('state-dancing');
+
+                updateWhatsAppLink();
+                launchConfetti();
+            });
+
+            btnReplay.addEventListener('click', function () {
+                isPulled = false;
+                hasAccepted = false;
+                noEscapeCount = 0;
+
+                if (bgMusic) {
+                    try {
+                        bgMusic.pause();
+                        bgMusic.currentTime = 0;
+                    } catch (err) {}
+                }
+
+                bannerContainer.classList.remove('revealed');
+                bannerCelebration.classList.add('hidden');
+                bannerQuestion.classList.remove('hidden');
+
+                decisionArea.classList.add('hidden');
+                noFeedback.textContent = '';
+                noFeedback.classList.remove('opacity-100');
+                noFeedback.classList.add('opacity-0');
+
+                btnNo.style.display = '';
+                btnNo.style.position = '';
+                btnNo.style.left = '';
+                btnNo.style.top = '';
+                btnNo.style.width = '';
+                btnNo.style.zIndex = '';
+
+                ropeTrigger.classList.remove('hidden');
+                ropeTrigger.style.opacity = '1';
+                ropeTrigger.style.transform = '';
+                handRope.style.opacity = '1';
+
+                speechBubble.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+                speechBubble.classList.add('opacity-100', 'scale-100');
+
+                sceneContainer.classList.remove('state-dancing', 'state-pulling');
+                sceneContainer.classList.add('state-idle');
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // =====================================================
+            // 7. CONFETI + CORAZONES EN CANVAS (pointer-events: none)
+            // =====================================================
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let animationFrameId = null;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function drawHeart(context, size) {
+                const topCurveHeight = size * 0.3;
+                context.beginPath();
+                context.moveTo(0, topCurveHeight);
+                context.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+                context.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.15, 0, size);
+                context.bezierCurveTo(0, (size + topCurveHeight) / 1.15, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+                context.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+                context.closePath();
+                context.fill();
+            }
+
+            function launchConfetti() {
+                const colors = ['#E63946', '#FFD166', '#A8DADC', '#FF6B8B', '#25D366'];
+                const shapes = ['rect', 'circle', 'heart'];
+
+                for (let i = 0; i < 110; i++) {
+                    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                    particles.push({
+                        x: canvas.width / 2 + (Math.random() - 0.5) * 150,
+                        y: canvas.height * 0.42,
+                        vx: (Math.random() - 0.5) * 14,
+                        vy: -Math.random() * 14 - 4,
+                        size: shape === 'heart' ? Math.random() * 6 + 9 : Math.random() * 7 + 5,
+                        color: shape === 'heart' ? (Math.random() > 0.4 ? '#E63946' : '#FF6B8B') : colors[Math.floor(Math.random() * colors.length)],
+                        shape: shape,
+                        rotation: Math.random() * 360,
+                        rotationSpeed: (Math.random() - 0.5) * 9,
+                        gravity: 0.26,
+                        alpha: 1
+                    });
+                }
+
+                if (!animationFrameId) {
+                    animateConfetti();
+                }
+            }
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(function (p) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.vx *= 0.985;
+                    p.rotation += p.rotationSpeed;
+                    p.alpha -= 0.0075;
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+
+                    if (p.shape === 'rect') {
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    } else if (p.shape === 'circle') {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.translate(0, -p.size / 2);
+                        drawHeart(ctx, p.size);
+                    }
+                    ctx.restore();
+                });
+
+                particles = particles.filter(function (p) {
+                    return p.alpha > 0 && p.y < canvas.height + 40;
+                });
+
+                if (particles.length > 0) {
+                    animationFrameId = requestAnimationFrame(animateConfetti);
+                } else {
+                    animationFrameId = null;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
